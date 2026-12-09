@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
+import { emit } from "../lib/eventBus";
 
 export default function BookCard({
   book,
@@ -11,7 +12,6 @@ export default function BookCard({
   const [consultando, setConsultando] = useState(false);
   const [resultado, setResultado] = useState("");
 
-  // Simula uma consulta de disponibilidade
   function consultarDisponibilidade() {
     setConsultando(true);
     setResultado("");
@@ -30,6 +30,8 @@ export default function BookCard({
       } else {
         setResultado("Livro indisponível no momento.");
       }
+
+      emit(`Consulta realizada: ${book.title}`);
     });
   }
 
@@ -68,10 +70,7 @@ export default function BookCard({
         </Button>
 
         {resultado && (
-          <p
-            className="text-sm font-medium"
-            role="status"
-          >
+          <p className="text-sm font-medium" role="status">
             {resultado}
           </p>
         )}

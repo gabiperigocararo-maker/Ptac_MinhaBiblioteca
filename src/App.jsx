@@ -7,8 +7,10 @@ import BookGrid from "./components/BookGrid";
 import Footer from "./components/Footer";
 import LoanPanel from "./components/LoanPanel";
 import ReservationForm from "./components/ReservationForm";
+import ActivityPanel from "./components/ActivityPanel";
 
 import { books, genres } from "./data/books";
+import { emit } from "./lib/eventBus";
 
 export default function App() {
   const [generoAtivo, setGeneroAtivo] = useState("Todos");
@@ -16,38 +18,44 @@ export default function App() {
   const [reservas, setReservas] = useState([]);
   const [temaEscuro, setTemaEscuro] = useState(false);
 
-  // Lista de livros filtrada pelo gênero escolhido
   const livrosFiltrados =
     generoAtivo === "Todos"
       ? books
       : books.filter((book) => book.genre === generoAtivo);
 
-  // Realiza o empréstimo de um livro
   function emprestar(book) {
     if (!book.available) return;
 
-    setEmprestimos((anteriores) => {
-      if (anteriores.some((item) => item.id === book.id)) {
-        return anteriores;
-      }
+    if (emprestimos.some((item) => item.id === book.id)) {
+      return;
+    }
 
-      return [...anteriores, book];
-    });
+    setEmprestimos((anteriores) => [...anteriores, book]);
+    emit(`Empréstimo realizado: ${book.title}`);
   }
 
-  // Devolve um livro emprestado
   function devolver(id) {
+    const livro = emprestimos.find((item) => item.id === id);
+
+    if (!livro) return;
+
     setEmprestimos((anteriores) =>
       anteriores.filter((item) => item.id !== id)
     );
+
+    emit(`Livro devolvido: ${livro.title}`);
   }
 
-  // Registra uma reserva
   function reservar(email) {
     setReservas((anteriores) => [...anteriores, email]);
+    emit(`Reserva realizada: ${email}`);
   }
 
-  // Alterna entre tema claro e escuro
+  function mudarGenero(genero) {
+    setGeneroAtivo(genero);
+    emit(`Filtro selecionado: ${genero}`);
+  }
+
   function alternarTema() {
     setTemaEscuro((atual) => !atual);
   }
@@ -74,7 +82,7 @@ export default function App() {
         <FilterBar
           genres={genres}
           generoAtivo={generoAtivo}
-          aoMudarGenero={setGeneroAtivo}
+          aoMudarGenero={mudarGenero}
         />
 
         <div className="mb-6">
@@ -85,6 +93,8 @@ export default function App() {
         </div>
 
         <ReservationForm aoReservar={reservar} />
+
+        <ActivityPanel />
 
         <BookGrid
           books={livrosFiltrados}
