@@ -1,5 +1,5 @@
 
-export default function Header ({ totalEmprestimos = 0}) {
+export default function Header ({ totalEmprestimos }) {
     return (
         <header className="bg-blue-800 text-white shadow-md">
             <div className="mx-auto flex max-w-5x1 itens-center justify-between gap px-4 py-4">

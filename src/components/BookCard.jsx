@@ -10,7 +10,7 @@ const coverColors = {
   "Sobrenatural e sombrio": "bg-purple-500",
 };
 
-export default function BookCard({ book }) {
+export default function BookCard({ book, emprestado, aoEmprestar }) {
   const {
     title,
     author,
@@ -64,9 +64,13 @@ export default function BookCard({ book }) {
       </CardContent>
 
       <CardFooter className="justify-center">
-        <Button disabled={!available}>
-          Emprestar
-        </Button>
+        
+<Button
+  disabled={!available || emprestado}
+  onClick={() => aoEmprestar(book)}
+>
+  {emprestado ? "Emprestado" : "Emprestar"}
+</Button>
       </CardFooter>
     </Card>
   );
