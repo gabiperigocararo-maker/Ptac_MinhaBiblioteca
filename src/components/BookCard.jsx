@@ -1,77 +1,94 @@
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { useState } from "react";
+import { Button } from "./ui/button";
+import { Card, CardContent } from "./ui/card";
 
-const coverColors = {
-  "Fantasia e Aventura": "bg-green-600",
-  "Romance e dia a dia": "bg-rose-500",
-  "Histórias reais": "bg-amber-500",
-  "Clássicos": "bg-blue-500",
-  "Sobrenatural e sombrio": "bg-purple-500",
-};
+export default function BookCard({
+  book,
+  emprestado,
+  aoEmprestar,
+}) {
+  const [consultando, setConsultando] = useState(false);
+  const [resultado, setResultado] = useState("");
 
-export default function BookCard({ book, emprestado, aoEmprestar }) {
-  const {
-    title,
-    author,
-    genre,
-    pages,
-    available,
-    summary,
-  } = book;
+  // Simula uma consulta de disponibilidade
+  function consultarDisponibilidade() {
+    setConsultando(true);
+    setResultado("");
 
-  const coverColor = coverColors[genre] ?? "bg-slate-500";
+    const consulta = new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(book.available);
+      }, 1500);
+    });
+
+    consulta.then((disponivel) => {
+      setConsultando(false);
+
+      if (disponivel) {
+        setResultado("Livro disponível para empréstimo.");
+      } else {
+        setResultado("Livro indisponível no momento.");
+      }
+    });
+  }
 
   return (
-    <Card className="group transition-shadow hover:shadow-xl">
-      <CardContent className="flex flex-col items-center gap-3">
-        {/* Capa placeholder */}
-        <div
-          className={`flex h-40 w-20 items-center justify-center rounded-md text-5xl font-bold text-white shadow-md transition-transform group-hover:scale-105 ${coverColor}`}
+    <Card className="h-full transition hover:shadow-lg">
+      <CardContent className="flex h-full flex-col gap-3 p-4">
+        <div>
+          <h3 className="text-lg font-bold text-blue-900 dark:text-yellow-300">
+            {book.title}
+          </h3>
+
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Autor: {book.author}
+          </p>
+
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Gênero: {book.genre}
+          </p>
+
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Páginas: {book.pages}
+          </p>
+        </div>
+
+        <p className="text-sm font-semibold">
+          {book.available ? "Disponível" : "Indisponível"}
+        </p>
+
+        <Button
+          type="button"
+          onClick={consultarDisponibilidade}
+          disabled={consultando}
+          variant="outline"
         >
-          {title.charAt(0)}
-        </div>
+          {consultando ? "Consultando..." : "Consultar disponibilidade"}
+        </Button>
 
-        <div className="text-center">
-          <h3 className="font-semibold">{title}</h3>
-
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Autor: {author}
-          </p>
-
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Gênero: {genre}
-          </p>
-
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Páginas: {pages}
-          </p>
-
-          <p className="mt-2 line-clamp-3 text-xs text-slate-600 dark:text-slate-300">
-            {summary}
-          </p>
-
+        {resultado && (
           <p
-            className={`mt-2 text-xs font-semibold ${
-              available
-                ? "text-green-700 dark:text-green-400"
-                : "text-red-600 dark:text-red-400"
-            }`}
+            className="text-sm font-medium"
+            role="status"
           >
-            {available ? "Disponível" : "Indisponível"}
+            {resultado}
           </p>
-        </div>
-      </CardContent>
+        )}
 
-      <CardFooter className="justify-center">
-        
-<Button
-  disabled={!available || emprestado}
-  onClick={() => aoEmprestar(book)}
->
-  {emprestado ? "Emprestado" : "Emprestar"}
-</Button>
-      </CardFooter>
+        <Button
+          type="button"
+          onClick={() => aoEmprestar(book)}
+          disabled={!book.available || emprestado}
+          className="mt-auto"
+        >
+          {emprestado
+            ? "Livro emprestado"
+            : book.available
+              ? "Emprestar livro"
+              : "Indisponível"}
+        </Button>
+      </CardContent>
     </Card>
   );
 }
